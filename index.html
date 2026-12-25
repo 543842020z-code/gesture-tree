@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手势圣诞树</title>
+<meta name="description" content="用手势种一棵圣诞树的互动网页。打开摄像头后，握拳张开长出树干，食指画圈让树长高、彩灯亮起，打响指点亮星星，两手张开出现礼物，比心叫出小鹿；还能搓手指下雪、转手腕让树转起来。3D 雪夜画面，手机和电脑都能玩，没有摄像头也可以点步骤或自动播放。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2c1846">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232c1846'/%3E%3Cpath d='M16 6l6 8h-3l5 7h-4l4 6H8l4-6H8l5-7h-3z' fill='%2355b981'/%3E%3Ccircle cx='16' cy='6' r='2.6' fill='%23ffd76a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js"}}</script>
+</head>
+<body data-mode="intro">
+<canvas id="scene" aria-label="雪地里的圣诞树" role="img"></canvas>
+<div class="shade"></div>
+<canvas id="ribbon" aria-hidden="true"></canvas>
+
+<main id="intro">
+  <h1>挥挥手，<br>长出一棵圣诞树</h1>
+  <p>打开摄像头，用手势一步步种树、挂灯、叫出小鹿。画面只在你的设备上识别，不会上传。</p>
+  <div class="go">
+    <button id="start" class="main" type="button">打开摄像头，开始</button>
+    <button id="auto" type="button">自动播放</button>
+    <button id="tap" type="button">不用摄像头，点着玩</button>
+  </div>
+  <p id="trouble" class="trouble" role="alert" hidden></p>
+</main>
+
+<section id="panel" aria-label="玩法">
+  <header>
+    <h2 id="panelTitle">怎么玩</h2>
+    <button id="fold" class="small" type="button" aria-expanded="false" aria-controls="steps">全部手势</button>
+    <button id="leave" class="small" type="button">退出</button>
+  </header>
+  <div id="now">
+    <canvas id="demo" aria-hidden="true"></canvas>
+    <div class="say">
+      <h3 id="nowName"></h3>
+      <p id="nowHow"></p>
+      <p id="nowTip" class="tip"></p>
+      <div class="bar" id="bar" hidden><i></i></div>
+    </div>
+  </div>
+  <div id="steps">
+    <ol id="list"></ol>
+    <h4>随时</h4>
+    <ul id="any"></ul>
+    <p class="foot" id="foot">一次一个手势，手放在摄像头小窗里</p>
+  </div>
+</section>
+
+<figure id="cam" hidden>
+  <div class="lens"><video id="video" playsinline muted></video><canvas id="bones" aria-hidden="true"></canvas></div>
+  <figcaption id="seen" aria-live="polite"></figcaption>
+</figure>
+
+<claude-share hidden><button id="share" class="small" type="button">分享</button></claude-share>
+<noscript>这个页面需要打开 JavaScript 才能玩。</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

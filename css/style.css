@@ -1,0 +1,159 @@
+@font-face { font-family: "Tree Title"; src: url("../lib/title.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --ink: #fff6ee;
+  --soft: #dccbe0;
+  --card: rgba(38, 21, 64, .80);
+  --line: rgba(255, 226, 214, .16);
+  --gold: #ffc978;
+  --red: #cf2745;
+  --title: "Tree Title", "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  --body: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: #2c1846; color: var(--ink); font: 16px/1.6 var(--body); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4, p, ol, ul, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+
+#scene, #ribbon, .shade { position: fixed; inset: 0; width: 100%; height: 100%; }
+#scene { display: block; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 1s; }
+#scene.on { opacity: 1; }
+#scene:active { cursor: grabbing; }
+#ribbon, .shade { pointer-events: none; }
+.shade { background: radial-gradient(ellipse 78% 82% at 54% 46%, transparent 58%, rgba(20, 8, 42, .46)); transition: background .8s; }
+[data-mode=intro] .shade { background: linear-gradient(90deg, rgba(28, 12, 54, .84), rgba(28, 12, 54, .42) 38%, transparent 62%); }
+
+button { font: inherit; color: var(--ink); background: rgba(255, 240, 232, .12); border: 0; border-radius: 12px; min-height: 48px; padding: 10px 20px; cursor: pointer; transition: background .15s, transform .15s; }
+button:hover { background: rgba(255, 240, 232, .22); }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button.main { background: var(--red); color: #fff; font-weight: 600; }
+button.main:hover { background: #e2375a; }
+button.main:disabled { opacity: .8; cursor: progress; }
+button.small { min-height: 44px; padding: 6px 12px; font-size: 15px; border-radius: 10px; }
+
+/* 开场 */
+#intro { position: fixed; left: clamp(24px, 6vw, 104px); top: 50%; width: min(27rem, 40vw); transform: translateY(-52%); display: grid; gap: 22px; }
+#intro h1 { font: 400 clamp(34px, 4.1vw, 56px)/1.16 var(--title); letter-spacing: .02em; text-wrap: balance; }
+#intro > p { font-size: 17px; color: var(--soft); max-width: 25em; }
+.go { display: flex; flex-wrap: wrap; gap: 10px; }
+.go .main { flex: 1 1 100%; min-height: 56px; font-size: 18px; }
+.go button:not(.main) { flex: 1 1 auto; }
+#intro .trouble { color: #ffe0b4; font-size: 16px; padding: 12px 14px; background: rgba(90, 26, 52, .82); border-radius: 12px; }
+body:not([data-mode=intro]) #intro { display: none; }
+
+/* 玩法面板 */
+#panel { position: fixed; left: 20px; top: 20px; width: 336px; max-height: calc(100% - 40px); overflow-y: auto; background: var(--card); border-radius: 18px; padding: 10px 18px 14px; scrollbar-width: thin; }
+[data-mode=intro] #panel, [data-mode=intro] #cam { display: none; }
+#panel header { display: flex; align-items: center; gap: 8px; }
+#panel h2 { font: 400 21px/1.3 var(--title); flex: 1; white-space: nowrap; }
+#fold { display: none; }
+#now { display: grid; gap: 4px; padding: 2px 0 14px; border-bottom: 1px solid var(--line); }
+#demo { width: 100%; height: 158px; display: block; }
+#now h3 { font: 400 28px/1.25 var(--title); color: var(--gold); }
+#nowHow { font-size: 19px; line-height: 1.45; }
+.tip { font-size: 14px; color: var(--soft); }
+.tip:empty { display: none; }
+[data-source=tap] #now { cursor: pointer; }
+[data-source=tap] .tip { color: var(--gold); }
+.bar { height: 7px; border-radius: 4px; background: rgba(255, 240, 232, .16); overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .12s linear; }
+
+#steps h4 { font-size: 14px; font-weight: 400; color: var(--soft); padding: 12px 0 2px; }
+#steps li + li { border-top: 1px solid var(--line); }
+#steps li button { display: grid; grid-template-columns: 5.4em 1fr 20px; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 0; text-align: start; background: none; border-radius: 0; font-size: 15px; line-height: 1.4; }
+@media (hover: hover) { #steps li button:hover { background: rgba(255, 240, 232, .09); } }
+#steps .name { color: var(--soft); }
+#steps li.now .name, #steps li.now .how { color: var(--gold); }
+#steps li svg { width: 18px; height: 18px; stroke: var(--gold); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+#steps li.done svg { opacity: 1; }
+.foot { font-size: 14px; color: var(--soft); border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; }
+
+/* 摄像头小窗 */
+#cam { position: fixed; right: 20px; top: 20px; width: clamp(200px, 21vw, 296px); background: var(--card); border-radius: 16px; padding: 7px 7px 0; }
+.lens { position: relative; aspect-ratio: 4 / 3; border-radius: 11px; overflow: hidden; background: #1b0d33; }
+.lens video, .lens canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lens video { object-fit: cover; transform: scaleX(-1); }
+#cam.miss .lens { box-shadow: 0 0 0 2px rgba(255, 201, 120, .35); }
+#cam.hit .lens { box-shadow: 0 0 0 2px var(--gold); }
+#seen { font-size: 14px; line-height: 1.4; padding: 7px 5px 9px; }
+claude-share { position: fixed; right: 20px; top: 20px; }
+[data-mode=play] claude-share { top: auto; bottom: 20px; }
+claude-share button { background: var(--card); }
+
+/* 笔记本屏幕比较矮，面板收紧一点，整张手势表不用滚动就能看全 */
+@media (max-height: 830px) and (min-height: 541px) and (orientation: landscape) {
+  #panel { top: 14px; left: 14px; max-height: calc(100% - 28px); padding: 6px 16px 10px; }
+  #panel button.small { min-height: 38px; padding-block: 4px; }
+  #demo { height: 126px; }
+  #now { padding-bottom: 10px; }
+  #now h3 { font-size: 25px; }
+  #nowHow { font-size: 17px; }
+  #steps li button { min-height: 39px; padding: 4px 0; }
+  #steps h4 { padding-top: 8px; }
+  .foot { margin-top: 4px; padding-top: 7px; }
+  #cam { right: 14px; top: 14px; }
+}
+@media (max-height: 690px) and (min-height: 541px) and (orientation: landscape) {
+  #demo { height: 104px; }
+  #now { gap: 0; padding-bottom: 7px; }
+  #now h3 { font-size: 22px; }
+  #nowHow { font-size: 16px; }
+  .tip { font-size: 13px; }
+  #steps li button { min-height: 32px; font-size: 14px; padding: 2px 0; }
+  #steps h4 { font-size: 13px; padding-top: 5px; }
+  .foot { font-size: 13px; padding-top: 5px; }
+}
+
+/* 手机竖屏：下面一张卡片，左边示范，右边摄像头 */
+@media (max-width: 900px) and (orientation: portrait) {
+  .shade { background: radial-gradient(ellipse 120% 80% at 50% 40%, transparent 60%, rgba(20, 8, 42, .5)); }
+  [data-mode=intro] .shade { background: linear-gradient(0deg, rgba(28, 12, 54, .96) 22%, rgba(28, 12, 54, .62) 42%, transparent 62%); }
+  #intro { left: 20px; right: 20px; top: auto; bottom: max(22px, env(safe-area-inset-bottom)); width: auto; transform: none; gap: 14px; }
+  #intro h1 { font-size: clamp(30px, 9.2vw, 42px); }
+  #intro > p { font-size: 16px; }
+  .go button:not(.main) { padding-inline: 12px; }
+  #panel { left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; max-height: calc(100% - 20px); padding: 4px 12px 12px; }
+  #panel h2 { font-size: 18px; }
+  #fold { display: block; }
+  #panel:not(.open) #steps { display: none; }
+  #now { grid-template-columns: 112px 1fr; align-items: center; column-gap: 10px; min-height: 128px; padding: 0; border: 0; }
+  [data-cam=on] #now { padding-right: 106px; }
+  #demo { height: 112px; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+  #now h3 { font-size: 22px; }
+  #nowHow { font-size: 16px; }
+  .tip { font-size: 13px; line-height: 1.45; }
+  #cam { right: 20px; top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 12px); width: 94px; padding: 0; background: none; z-index: 2; }
+  .lens { aspect-ratio: 3 / 4; }
+  #seen { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 4px 4px; font-size: 13px; text-align: center; background: linear-gradient(transparent, rgba(27, 13, 51, .9)); border-radius: 0 0 11px 11px; pointer-events: none; }
+  #panel.open ~ #cam { display: none; }
+  #panel.open #now { padding-right: 0; }
+  claude-share, [data-mode=play] claude-share { right: 10px; top: 10px; bottom: auto; }
+}
+
+/* 手机横屏 */
+@media (max-height: 540px) and (orientation: landscape) {
+  #intro { gap: 12px; top: 50%; width: min(24rem, 46vw); }
+  #intro h1 { font-size: 30px; }
+  #intro > p { font-size: 15px; line-height: 1.5; }
+  .go .main { min-height: 48px; font-size: 16px; }
+  .go button:not(.main) { padding: 8px 12px; min-height: 44px; font-size: 15px; }
+  #panel h2 { font-size: 18px; }
+  #panel h2 span { display: none; }
+  #panel { left: 10px; top: 10px; width: 262px; max-height: calc(100% - 20px); padding: 4px 14px 12px; }
+  #fold { display: block; }
+  #panel:not(.open) #steps { display: none; }
+  #demo { height: 118px; }
+  #now { border: 0; padding-bottom: 0; }
+  #now h3 { font-size: 22px; }
+  #nowHow { font-size: 16px; }
+  #cam { right: 10px; top: 10px; width: 168px; }
+  [data-mode=play] claude-share { right: 10px; bottom: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
