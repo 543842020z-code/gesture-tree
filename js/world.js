@@ -144,7 +144,7 @@ export function createWorld(canvas, { calm = false } = {}) {
     gifts.update(S.gifts.v, dt); deer.update(S.deer.v, dt, time);
     pulse *= Math.exp(-dt * 1.6); charge = Math.max(0, charge - dt * 1.8);
     ring.material.uniforms.uRing.value = S.ring.v; ring.material.uniforms.uPulse.value = pulse + charge * .8 + Math.min(1, Math.abs(spin) * .25);
-    const gu = ground.material.uniforms; gu.uRing.value = S.ring.v * (.7 + pulse); gu.uGifts.value = smooth(.25, .75, S.gifts.v); gu.uDeer.value.set(deer.spot.x, deer.spot.y, deer.spot.z);
+    const gu = ground.material.uniforms; gu.uTrunk.value = S.trunk.v; gu.uRing.value = S.ring.v * (.7 + pulse); gu.uGifts.value = smooth(.25, .75, S.gifts.v); gu.uDeer.value.set(deer.spot.x, deer.spot.y, deer.spot.z);
 
     // 树往上长的时候，金色的光点绕着它盘旋
     growSpark = Math.max(0, growSpark - dt);

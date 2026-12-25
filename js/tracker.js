@@ -36,8 +36,10 @@ export class Tracker {
     return this.loading;
   }
 
+  fetch() { return this.files ||= download(v => this.onProgress?.(v)).catch(e => { this.files = null; throw e; }); }
+
   async prepare() {
-    const files = await download(v => this.onProgress?.(v));
+    const files = await this.fetch();
     try { await this.hire(files); } catch (e) {
       console.warn('后台识别不可用，改在页面里识别：', e.message);
       if (!self.createHands) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = WORKER; s.onload = ok; s.onerror = () => no(new Error('识别程序没加载出来')); document.head.append(s); });

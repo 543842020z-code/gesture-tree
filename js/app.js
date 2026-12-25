@@ -241,10 +241,12 @@ function loop(now) {
   if (mode === 'play') demo.draw(now, calm);
   ribbon.draw(now);
   if (world.soft && !softTurn(now)) return;
+  if (asking && !world.soft && now - last < 140) return;      // 正在准备手势识别：少画几帧，把显卡让给它
   const real = last ? (now - last) / 1000 : 1 / 60; last = now;
   if (fallUntil && now > fallUntil) { fallUntil = 0; world.to('fall', .22); }
-  if (!world.soft) { world.adapt(real); world.update(Math.min(real, .05)); return; }
-  for (let left = Math.min(real, .25); left > 0; left -= .05) world.update(Math.min(left, .05), left <= .05);
+  if (!world.soft && !asking) world.adapt(real);
+  for (let left = Math.min(real, .25); left > 0; left -= .05) world.update(Math.min(left, .05), left <= .05);      // 画得慢的时候，动画还是按真实时间走
+  if (!world.soft) return;
   world.drain(); rest = performance.now() + Math.min(160, Math.max(40, (performance.now() - now) * 1.4));    // 每画一帧就多歇一会儿，不把处理器占满
 }
 // 没有显卡加速时：这一刻该不该画。没有东西在动，就画一张清楚的，然后停下
@@ -262,4 +264,5 @@ if (/Electron|Claude\/|; wv\)/.test(navigator.userAgent) && document.featurePoli
 }
 preview(); render(); layout(); if (world.soft) awake = 0; requestAnimationFrame(loop); requestAnimationFrame(() => $('scene').classList.add('on'));
 document.fonts?.ready.then(layout);
+if (!navigator.connection?.saveData) setTimeout(() => tracker.fetch().catch(() => {}), 1200);      // 先把识别文件取回来，点开始时就不用等下载
 window.tree = { world, engine, tracker, get at() { return at; }, get part() { return part; } };

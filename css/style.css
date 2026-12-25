@@ -107,6 +107,11 @@ claude-share button { background: var(--card); }
   #steps h4 { font-size: 13px; padding-top: 5px; }
   .foot { font-size: 13px; padding-top: 5px; }
 }
+/* 折叠屏展开横着拿：更矮，示范挪到文字左边 */
+@media (max-height: 620px) and (min-height: 541px) and (orientation: landscape) {
+  #now { grid-template-columns: 104px 1fr; column-gap: 12px; align-items: center; min-height: 96px; }
+  #demo { height: 92px; }
+}
 
 /* 手机竖屏：下面一张卡片，左边示范，右边摄像头 */
 @media (max-width: 900px) and (orientation: portrait) {

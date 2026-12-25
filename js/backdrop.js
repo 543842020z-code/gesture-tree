@@ -170,12 +170,12 @@ export function makeGround() {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx); g.computeVertexNormals();
-  const uniforms = { ...shared, uGifts: { value: 0 }, uRing: { value: 0 }, uDeer: { value: new THREE.Vector3(0, 0, 0) }, uNoise: { value: noiseTexture() }, ...HORIZON };
+  const uniforms = { ...shared, uGifts: { value: 0 }, uRing: { value: 0 }, uTrunk: { value: 0 }, uDeer: { value: new THREE.Vector3(0, 0, 0) }, uNoise: { value: noiseTexture() }, ...HORIZON };
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
     uniforms,
     vertexShader: `varying vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: LIGHT_GLSL + /* glsl */`
-      uniform float uGrow, uRing, uGifts; uniform vec3 uHazeDusk, uHazeNight, uDeer; varying vec3 vP, vN;
+      uniform float uGrow, uRing, uGifts, uTrunk; uniform vec3 uHazeDusk, uHazeNight, uDeer; varying vec3 vP, vN;
       uniform sampler2D uNoise;
       void main(){
         float r = length(vP.xz), far = length(vP - cameraPosition);
@@ -187,7 +187,7 @@ export function makeGround() {
         vec2 s = -normalize(uMoon.xz); float along = dot(vP.xz, s), side = dot(vP.xz, vec2(-s.y, s.x));
         float len = mix(1.6, 7.5, uGrow), w = mix(.18, 2.1, uGrow) * clamp(1.05 - along / len * .8, .12, 1.);
         float shade = smoothstep(w * 1.25, w * .45, abs(side)) * smoothstep(-.6, .4, along) * smoothstep(len * 1.05, len * .55, along);
-        c *= 1. - shade * .42;
+        c *= 1. - shade * .42 * min(1., uTrunk * 3. + uGrow * 4.);     // 树没长出来就没有影子
         c *= 1. - .50 * uGrow * exp(-r * r / 3.2);
         c *= 1. - .38 * uGifts * exp(-pow((r - 2.25) / .62, 2.));
         vec2 dd = vP.xz - uDeer.xy; c *= 1. - .50 * uDeer.z * exp(-dot(dd, dd) / .34);
